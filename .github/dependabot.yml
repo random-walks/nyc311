@@ -9,3 +9,16 @@ updates:
       actions:
         patterns:
           - "*"
+
+  # Keep uv.lock fresh so security fixes in transitive deps land without a
+  # manual audit. Minor/patch bumps are grouped into one monthly PR; majors
+  # still arrive individually so they get a proper look.
+  - package-ecosystem: "uv"
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    groups:
+      uv-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
