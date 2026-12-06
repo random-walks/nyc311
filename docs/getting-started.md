@@ -9,37 +9,21 @@ It reflects the current stable `1.x` release surface. Python ≥ 3.12 is require
 ## Install
 
 ```bash
-pip install nyc311
+uv add nyc311
+# or: pip install nyc311
 ```
 
-For the full turnkey stack:
+The base install is large: `nyc311` depends on `factor-factory`, whose core
+dependencies include pandas, numpy, pyarrow, scipy, matplotlib, seaborn,
+geopandas, shapely, pydantic and `jellycell[server]`. Extras add the rest:
+`[dataframes]`, `[plotting]`, `[spatial]` (adds contextily), `[science]`,
+`[stats]`, `[bayes]` (PyMC), `[tearsheets]`, and `[all]` (every extra except
+`bayes`). See the
+[README install table](https://github.com/random-walks/nyc311#install) for what
+each one adds.
 
 ```bash
-pip install "nyc311[all]"
-```
-
-For pandas-backed dataframe helpers, install:
-
-```bash
-pip install "nyc311[dataframes]"
-```
-
-For geopandas-backed geography and spatial helpers, install:
-
-```bash
-pip install "nyc311[spatial]"
-```
-
-For plotting helpers, install:
-
-```bash
-pip install "nyc311[plotting]"
-```
-
-For plotting and exploratory analysis without the geospatial stack, install:
-
-```bash
-pip install "nyc311[science]"
+uv add "nyc311[stats,spatial]"
 ```
 
 For development installs, use a lean or full environment:

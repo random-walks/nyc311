@@ -1,6 +1,6 @@
 # nyc311
 
-![nyc311 — NYC 311 complaint analysis](docs/images/nyc311-hero.png)
+![nyc311 — NYC 311 complaint analysis](https://raw.githubusercontent.com/random-walks/nyc311/main/docs/images/nyc311-hero.png)
 
 [![Actions Status][actions-badge]][actions-link]
 [![Documentation Status][rtd-badge]][rtd-link]
@@ -10,18 +10,15 @@
 Python toolkit for reproducible NYC 311 complaint analysis via a typed SDK and
 CLI.
 
-Authored by [Blaise Albis-Burdige](https://blaiseab.com/).
+Authored by [Blaise Albis-Burdige](https://blaiseoss.com/).
 
 ## What this package does
 
-`nyc311` is the stable `1.x` toolkit for turning NYC 311 service-request data
-into reproducible complaint-intelligence outputs and publication-quality
-statistical analyses.
+`nyc311` turns NYC 311 service-request data into reproducible tables, maps, and
+statistical analyses. A small CLI and a typed SDK run the same workflow, so a
+batch job and a notebook produce the same output.
 
-It pairs a thin CLI with a typed SDK so the same workflow can run in batch jobs,
-scripts, notebooks, and consumer packages.
-
-The current release line provides:
+Features:
 
 - load filtered NYC 311-style records from local CSV extracts or the live
   Socrata API
@@ -58,11 +55,11 @@ Use `nyc311` when you want packaged NYC boundaries inside the 311 workflow. Use
 `nyc-geo-toolkit` directly when you only need the generic geography assets,
 normalization helpers, and boundary loaders.
 
-## factor-factory integration (v1.0.0)
+## factor-factory integration
 
-As of v1.0.0, `nyc311` wires through to
-[factor-factory](https://github.com/random-walks/factor-factory)'s 17
-causal-inference engine families via two additive adapters:
+`nyc311` hands its panels to
+[factor-factory](https://github.com/random-walks/factor-factory)'s 18
+causal-inference engine families through two additive adapters:
 
 ```python
 from nyc311.temporal import build_complaint_panel, TreatmentEvent
@@ -78,92 +75,49 @@ results = did_estimate(ff_panel, methods=("twfe",), outcome="complaint_count")
 print(results[0].att, results[0].ci_95)
 ```
 
-The `nyc311.stats` modules continue to work as before; eleven of the seventeen
-now cross-reference their factor-factory equivalent in a `.. note::` block. See
-[`docs/integration.md`](docs/integration.md) for the full crosswalk and
-[`docs/migration-v0-to-v1.md`](docs/migration-v0-to-v1.md) for the consumer
-upgrade path.
-
-Install the `tearsheets` extra to emit
-[jellycell](https://github.com/random-walks/jellycell) manuscripts from the
-bundled case studies:
-
-```bash
-pip install "nyc311[tearsheets]"
-```
-
-### v1.0.1 — `ServiceRequestRecord.closed_date`
-
-Resolution-time / SLA analyses don't need to bypass the SDK any more.
-`bulk_fetch`'s Socrata `$select` now requests `closed_date` by default, the CSV
-reader and writer preserve it, and `records_to_dataframe` surfaces it as a
-`datetime64[ns]` column (with `NaT` for unresolved complaints):
-
-```python
-records = io.load_service_requests("data/cache/noise-2020-2024.csv")
-resolved = [r for r in records if r.closed_date is not None]
-mean_latency_days = sum((r.closed_date - r.created_date).days for r in resolved) / len(
-    resolved
-)
-```
-
-### v1.0.2 — `nyc-geo-toolkit>=0.3,<0.5` pin widened
-
-Pulls in upstream's shapely-backed `nyc_geo_toolkit.centroids_from_boundaries` —
-useful when the lean shapely-free `nyc311.temporal.centroids_from_boundaries`
-(which returns a `dict[str, (lat, lon)]` and feeds `build_distance_weights`)
-isn't publication-grade enough. See the docstring `.. note::` for the decision
-table on which to pick.
+The `nyc311.stats` modules work as before. Eleven of the 17 have a
+factor-factory equivalent; see
+[factor-factory integration](https://nyc311.readthedocs.io/en/latest/integration/)
+for the crosswalk and the
+[v0 to v1 migration guide](https://nyc311.readthedocs.io/en/latest/migration-v0-to-v1/)
+for the consumer upgrade path. Per-release changes are in the
+[changelog](https://nyc311.readthedocs.io/en/latest/changelog/).
 
 ## Install
 
-Choose the dependency footprint that matches your workflow:
-
 ```bash
-pip install nyc311
+uv add nyc311
+# or: pip install nyc311
 ```
 
-For the full turnkey experience:
+The base install is large. `nyc311` depends on `factor-factory` for its
+causal-inference adapters, and factor-factory's core dependencies come with it:
+pandas, numpy, pyarrow, scipy, matplotlib, seaborn, geopandas, shapely,
+pydantic, and `jellycell[server]` (Jupyter kernel and nbconvert tooling plus a
+small uvicorn/starlette server). Expect that footprint even if you only use the
+CLI.
+
+Extras add the rest:
+
+| Extra        | Adds                                                                                     | For                                    |
+| ------------ | ---------------------------------------------------------------------------------------- | -------------------------------------- |
+| `dataframes` | pandas                                                                                   | `nyc311.dataframes`                    |
+| `plotting`   | matplotlib                                                                               | `nyc311.plotting`                      |
+| `spatial`    | geopandas, shapely, contextily                                                           | `nyc311.spatial`, basemaps             |
+| `science`    | matplotlib, pandas, scipy                                                                | notebooks without the geospatial extra |
+| `stats`      | statsmodels, linearmodels, esda, libpysal, spreg, ruptures, factor-factory engine extras | `nyc311.stats`                         |
+| `bayes`      | pymc                                                                                     | BYM2 small-area smoothing              |
+| `tearsheets` | jellycell                                                                                | case-study manuscripts                 |
+| `all`        | every extra except `bayes`                                                               |                                        |
+
+Because factor-factory already pulls in pandas, matplotlib, geopandas and
+shapely, the `dataframes` and `plotting` extras (and most of `spatial`) add
+nothing today. Declare the extras you use anyway, so your install keeps working
+if the base footprint shrinks.
 
 ```bash
-pip install "nyc311[all]"
-```
-
-For pandas-backed conversion helpers:
-
-```bash
-pip install "nyc311[dataframes]"
-```
-
-For geopandas-backed geography and spatial helpers:
-
-```bash
-pip install "nyc311[spatial]"
-```
-
-For plotting helpers:
-
-```bash
-pip install "nyc311[plotting]"
-```
-
-For plotting and exploratory analysis without the geospatial stack:
-
-```bash
-pip install "nyc311[science]"
-```
-
-For statistical modeling (interrupted time series, changepoints, STL, Moran's I,
-panel regressions):
-
-```bash
-pip install "nyc311[stats]"
-```
-
-For BYM2 small-area smoothing (PyMC):
-
-```bash
-pip install "nyc311[bayes]"
+uv add "nyc311[stats,spatial]"
+# or: pip install "nyc311[stats,spatial]"
 ```
 
 ## Why this exists
@@ -409,30 +363,37 @@ If you are browsing in GitHub, the source docs live in `docs/`, including
 
 Runnable examples live in `examples/` as self-contained consumer projects.
 
-**Precious research case studies** (real data, cited in `CITATION.cff`) under
-`examples/case_studies/`:
+**Research case studies** (real data, cited in `CITATION.cff`) under
+`examples/case_studies/`. Later, separately maintained versions of both studies
+live in their own repositories and back the write-ups on
+[blaiseoss.com](https://blaiseoss.com/posts):
+[case-study-rat-containerization](https://github.com/random-walks/case-study-rat-containerization)
+and
+[case-study-resolution-equity](https://github.com/random-walks/case-study-resolution-equity).
+The copies here are the original nyc311 examples and are not kept in sync with
+those repositories.
 
-- **[Rat Containerization](examples/case_studies/rat_containerization/)** --
-  Evaluates the 2024 NYC containerization mandate using 81K real rodent
+- **[Rat Containerization](https://github.com/random-walks/nyc311/tree/main/examples/case_studies/rat_containerization)**
+  -- Evaluates the 2024 NYC containerization mandate using 81K real rodent
   complaints, the factor pipeline, STL decomposition, Moran's I, Theil
   inequality, synthetic control, staggered DiD, event study, RDD, and power
   analysis across 70 community districts.
-- **[Resolution Equity](examples/case_studies/resolution_equity/)** --
-  Investigates whether resolution times vary by neighborhood demographics using
-  1M real 311 requests, two-way FE regression, Oaxaca-Blinder decomposition with
-  ACS census data, spatial autocorrelation, ITS, and latent reporting-bias
-  estimation.
+- **[Resolution Equity](https://github.com/random-walks/nyc311/tree/main/examples/case_studies/resolution_equity)**
+  -- Investigates whether resolution times vary by neighborhood demographics
+  using 1M real 311 requests, two-way FE regression, Oaxaca-Blinder
+  decomposition with ACS census data, spatial autocorrelation, ITS, and latent
+  reporting-bias estimation.
 
 **factor-factory engine showcases** (synthetic data, offline in seconds):
 
-- **[SDID multi-borough policy](examples/sdid-multi-borough-policy/)** --
-  Synthetic Difference-in-Differences (Arkhangelsky et al. 2021, _AER_) over a
-  5-borough × 36-month simulated 311 intake rollout.
-- **[Mediation cascade (resolution)](examples/mediation-cascade-resolution/)**
+- **[SDID multi-borough policy](https://github.com/random-walks/nyc311/tree/main/examples/sdid-multi-borough-policy)**
+  -- Synthetic Difference-in-Differences (Arkhangelsky et al. 2021, _AER_) over
+  a 5-borough × 36-month simulated 311 intake rollout.
+- **[Mediation cascade (resolution)](https://github.com/random-walks/nyc311/tree/main/examples/mediation-cascade-resolution)**
   -- Four-way mediation decomposition (VanderWeele 2014, _Epidemiology_) of
   pilot → triage-time → resolution-rate.
-- **[factor-factory quickstart](examples/factor-factory-quickstart/)** --
-  Minimal `PanelDataset → factor_factory.tidy.Panel → engine → pandas` in ~50
+- **[factor-factory quickstart](https://github.com/random-walks/nyc311/tree/main/examples/factor-factory-quickstart)**
+  -- Minimal `PanelDataset → factor_factory.tidy.Panel → engine → pandas` in ~50
   lines, **without jellycell**. Starting point for consumers who want the
   adapter without the tearsheet machinery.
 
@@ -465,8 +426,6 @@ MIT.
 <!-- prettier-ignore-start -->
 [actions-badge]:            https://github.com/random-walks/nyc311/actions/workflows/ci.yml/badge.svg
 [actions-link]:             https://github.com/random-walks/nyc311/actions
-[github-discussions-badge]: https://img.shields.io/static/v1?label=Discussions&message=Ask&color=blue&logo=github
-[github-discussions-link]:  https://github.com/random-walks/nyc311/discussions
 [pypi-link]:                https://pypi.org/project/nyc311/
 [pypi-platforms]:           https://img.shields.io/pypi/pyversions/nyc311
 [pypi-version]:             https://img.shields.io/pypi/v/nyc311

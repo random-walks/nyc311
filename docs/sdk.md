@@ -156,20 +156,23 @@ The pandas-backed helpers live behind an optional extra so the base package can
 stay lightweight:
 
 ```bash
-pip install "nyc311[dataframes]"
+uv add "nyc311[dataframes]"
 ```
 
-For the full turnkey stack:
+For every extra except `bayes`:
 
 ```bash
-pip install "nyc311[all]"
+uv add "nyc311[all]"
 ```
 
-Or install the broader notebook stack without geospatial dependencies:
+Or install the broader notebook stack without the geospatial extra:
 
 ```bash
-pip install "nyc311[science]"
+uv add "nyc311[science]"
 ```
+
+(pandas currently also arrives through the `factor-factory` core dependency;
+declare the extra anyway.)
 
 Once installed, the SDK exposes helpers such as
 `nyc311.dataframes.records_to_dataframe()`,
@@ -562,8 +565,8 @@ print(hawkes.background_rate, hawkes.branching_ratio)
 Install the optional stats extra first:
 
 ```bash
-pip install "nyc311[stats]"
-pip install "nyc311[bayes]"            # BYM2 small-area smoothing (PyMC)
+uv add "nyc311[stats]"
+uv add "nyc311[bayes]"            # BYM2 small-area smoothing (PyMC)
 ```
 
 ## Public Surface

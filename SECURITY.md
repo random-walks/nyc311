@@ -14,7 +14,7 @@ security updates.
 
 Please do not open a public GitHub issue for suspected vulnerabilities.
 
-Instead, report security issues by emailing `blaise@buenaola.io` with:
+Instead, report security issues by emailing `albisburdige@protonmail.com` with:
 
 - a clear description of the issue
 - affected version, commit, or deployment context
