@@ -38,7 +38,7 @@ classifiers = [
 ]
 dynamic = ["version"]
 dependencies = [
-  "nyc-geo-toolkit>=0.3.0,<0.5",
+  "nyc-geo-toolkit>=0.3.0,<1",
   "factor-factory>=1.0.2,<2",
 ]
 
@@ -48,10 +48,9 @@ nyc311 = "nyc311.cli:main"
 [project.urls]
 Homepage = "https://github.com/random-walks/nyc311"
 "Documentation" = "https://nyc311.readthedocs.io/"
-Portfolio = "https://blaiseab.com/"
+Portfolio = "https://blaiseoss.com/projects/nyc311"
 "Bug Tracker" = "https://github.com/random-walks/nyc311/issues"
-Discussions = "https://github.com/random-walks/nyc311/discussions"
-Changelog = "https://github.com/random-walks/nyc311/releases"
+Changelog = "https://nyc311.readthedocs.io/en/latest/changelog/"
 
 [project.optional-dependencies]
 dataframes = [
