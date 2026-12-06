@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-### Added
+## 1.0.5 - 2026-12-06
 
 ### Changed
 
@@ -20,12 +20,6 @@
 - README hero image and example links are absolute URLs so they render on PyPI.
 - PyPI metadata: dead Discussions URL removed, Portfolio and author links point
   to blaiseoss.com, Changelog URL points to the docs changelog.
-
-### Fixed
-
-### Deprecated
-
-### Contracts
 
 ### Security
 

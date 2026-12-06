@@ -71,7 +71,7 @@ Sits downstream of [`nyc-geo-toolkit`](https://github.com/random-walks/nyc-geo-t
 
 ## Release history
 
-- v1.0.5: docs and metadata refresh; `nyc-geo-toolkit` ceiling widened to `<1`.
+- v1.0.5 (2026-12-06): docs and metadata refresh; `nyc-geo-toolkit` ceiling widened to `<1`.
 - v1.0.4 (2026-07-15): `bulk_fetch` CSV cache keeps `closed_date` and full timestamps; new `created_at` / `closed_at` fields.
 - v1.0.3 (2026-04-21): docs-only; adds this file and cross-references `nyc_geo_toolkit.centroids_from_boundaries`.
 - v1.0.2 (2026-04-20): widen `nyc-geo-toolkit` pin to `>=0.3.0,<0.5`.
