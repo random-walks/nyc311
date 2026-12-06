@@ -14,6 +14,14 @@
 
 ### Security
 
+- Refreshed `uv.lock` for the 2026-12 dependency audit: Pillow 13.0.0, certifi
+  2026.11.20, anyio 4.16.0, urllib3 2.8.0, tornado 6.6.2, mistune 3.4.0,
+  starlette 1.10.0, soupsieve 4.1.4, filelock 4.3.3, and others. Only the
+  development/CI lock changes; runtime dependency ranges in `pyproject.toml` are
+  unchanged.
+- Dependabot now also watches the `uv` ecosystem (monthly, minor/patch grouped),
+  and the CI/CD Actions are bumped to current majors.
+
 ## 1.0.4 - 2026-07-15
 
 Patch release. Fixes a data-fidelity regression in `bulk_fetch`'s CSV cache
