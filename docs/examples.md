@@ -105,8 +105,8 @@ That same pattern is mirrored inside the cache-backed example projects.
 
 ## Case Studies
 
-Longer-form analyses live under `examples/case_studies/` (the two **precious
-research artifacts** — real data, cited in `CITATION.cff`) and
+Longer-form analyses live under `examples/case_studies/` (two **research case
+studies** on real data, cited in `CITATION.cff`) and
 `examples/sdid-multi-borough-policy/` + `examples/mediation-cascade-resolution/`
 (synthetic-data **factor-factory engine showcases**).
 

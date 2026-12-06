@@ -86,9 +86,9 @@ Supported `family` values match `factor_factory.engines.*`: `did`, `sdid`,
 ## Stats-module crosswalk
 
 As of v1.0.0, eleven of `nyc311.stats`'s seventeen modules have a factor-factory
-equivalent. Their module docstrings now cross-reference the upstream engine with
-a `.. note:: factor-factory preferred` block. The homegrown implementation
-remains authoritative for backwards compatibility but will not grow new methods.
+equivalent (table below). Eight module docstrings point to the upstream engine
+with a `.. note::` block. The homegrown implementation remains authoritative for
+backwards compatibility but will not grow new methods.
 
 | `nyc311.stats` module      | Method                                        | factor-factory                                       |
 | -------------------------- | --------------------------------------------- | ---------------------------------------------------- |
@@ -124,11 +124,11 @@ only with an explicit RFC.
 Installing the optional `tearsheets` extra pulls in jellycell:
 
 ```bash
-pip install "nyc311[tearsheets]"
+uv add "nyc311[tearsheets]"
 ```
 
-With the `tearsheets` extra, the two precious case studies and the two new ones
-emit
+With the `tearsheets` extra, the two research case studies and the two
+factor-factory showcases emit
 [`factor_factory.jellycell.tearsheets`](https://factor-factory.readthedocs.io/en/latest/jellycell/)
 manuscripts in addition to their native `FINDINGS.md` output. The tearsheet set
 for each case study:
@@ -142,14 +142,14 @@ for each case study:
 Each case study ships a `jellycell.toml` alongside its `run_analysis.py` so
 `uv run jellycell render` works in-place.
 
-## Version ranges (v1.0.2)
+## Version ranges (v1.0.5)
 
-| Package           | Pin                                               |
-| ----------------- | ------------------------------------------------- |
-| `factor-factory`  | `>=1.0.2,<2`                                      |
-| `jellycell`       | `>=1.3.5,<2` (via `tearsheets` extra)             |
-| `nyc-geo-toolkit` | `>=0.3.0,<0.5` (widened v1.0.2 for upstream v0.4) |
-| Python            | `>=3.12` (dropped 3.10/3.11 in v1.0.0)            |
+| Package           | Pin                                                  |
+| ----------------- | ---------------------------------------------------- |
+| `factor-factory`  | `>=1.0.2,<2`                                         |
+| `jellycell`       | `>=1.3.5,<2` (via `tearsheets` extra)                |
+| `nyc-geo-toolkit` | `>=0.3.0,<1` (ceiling widened from `<0.5` in v1.0.5) |
+| Python            | `>=3.12` (dropped 3.10/3.11 in v1.0.0)               |
 
 ## Upstream helpers worth knowing
 

@@ -1,8 +1,8 @@
 # nyc311
 
-> Reproducible Python toolkit for NYC 311 complaint analysis — typed SDK + thin CLI, composable factor pipelines, balanced temporal panels, 17 statistical modules, and additive adapters into factor-factory's 17 causal-inference engine families. Optional jellycell tearsheets for publication-grade case-study reports.
+> Reproducible Python toolkit for NYC 311 complaint analysis — typed SDK + small CLI, composable factor pipelines, balanced temporal panels, 17 statistical modules, and additive adapters into factor-factory's 18 causal-inference engine families. Optional jellycell tearsheets for case-study reports.
 
-Authored by Blaise Albis-Burdige (<https://blaiseab.com>). MIT-licensed. Python ≥ 3.12.
+Authored by Blaise Albis-Burdige (<https://blaiseoss.com>). MIT-licensed. Python ≥ 3.12.
 
 Sits downstream of [`nyc-geo-toolkit`](https://github.com/random-walks/nyc-geo-toolkit) (geographic primitives) and [`factor-factory`](https://github.com/random-walks/factor-factory) (causal-inference engines). Optionally consumes [`jellycell`](https://github.com/random-walks/jellycell) via the `tearsheets` extra.
 
@@ -30,27 +30,28 @@ Sits downstream of [`nyc-geo-toolkit`](https://github.com/random-walks/nyc-geo-t
 - `nyc311.samples`: packaged sample fixtures — `load_sample_service_requests`, `load_sample_boundaries`.
 - `nyc311.factors`: composable factor pipeline. `Pipeline.add()` / `.run()` / `.as_factor_factory_estimate()`. Built-in factors: `ComplaintVolumeFactor`, `ResolutionTimeFactor`, `TopicConcentrationFactor`, `SeasonalityFactor`, `AnomalyScoreFactor`, `ResponseRateFactor`, `RecurrenceFactor`, `SpatialLagFactor`, `EquityGapFactor`.
 - `nyc311.temporal`: `PanelDataset`, `PanelObservation`, `TreatmentEvent`, `build_complaint_panel`, `build_distance_weights`, `centroids_from_boundaries` (shapely-free dict), `weights_to_pysal`, `PanelDataset.to_factor_factory_panel` (adapter to `factor_factory.tidy.Panel`).
-- `nyc311.stats`: 17 statistical modules — ITS, PELT changepoints, STL decomposition, spatial Moran's I / LISA, panel FE/RE, synthetic control, staggered DiD (Callaway-Sant'Anna), event study, RDD (CCT), spatial lag / error, GWR, Theil + Oaxaca-Blinder, reporting-bias EM, Hawkes, BYM2 small-area, STL anomaly, power analysis. Eleven of the seventeen cross-reference a factor-factory equivalent as the preferred backend.
+- `nyc311.stats`: 17 statistical modules — ITS, PELT changepoints, STL decomposition, spatial Moran's I / LISA, panel FE/RE, synthetic control, staggered DiD (Callaway-Sant'Anna), event study, RDD (CCT), spatial lag / error, GWR, Theil + Oaxaca-Blinder, reporting-bias EM, Hawkes, BYM2 small-area, STL anomaly, power analysis. Eleven of the seventeen have a factor-factory equivalent (crosswalk in the integration docs); eight carry a `.. note::` pointing to it.
 
 ## Typical workflows
 
 - **Load a CSV snapshot, extract topics, aggregate, export**: `load_service_requests` → `extract_topics` → `aggregate_by_geography` → `export_topic_table`.
 - **Live Socrata fetch with filtered $select (includes `closed_date` since v1.0.1)**: `pipeline.fetch_service_requests(filters=..., socrata_config=...)` or the per-borough `pipeline.bulk_fetch(start_date=, end_date=)` for multi-year extracts.
-- **Resolution-time analysis**: `record.closed_date - record.created_date` directly on each `ServiceRequestRecord` (unresolved → `closed_date is None`).
+- **Resolution-time analysis**: `record.closed_date - record.created_date` (day grain) or `record.closed_at - record.created_at` (full timestamps, since v1.0.4) on each `ServiceRequestRecord` (unresolved → `closed_date is None`).
 - **Balanced panels + treatment events**: `build_complaint_panel(records, geography="community_district", freq="ME", treatment_events=...)` → `PanelDataset`.
 - **Causal inference via factor-factory**: `panel.to_factor_factory_panel()` → `factor_factory.engines.<family>.estimate(...)`. Families: `did`, `sdid`, `scm`, `mediation`, `rdd`, `changepoint`, `stl`, `panel_reg`, `inequality`, `spatial`, `reporting_bias`, `hawkes`, `survival`, `event_study`, `het_te`, `dml`, `climate`, `diffusion`.
-- **Publication-grade tearsheets** (opt-in via `nyc311[tearsheets]`): each case study's `run_analysis.py` emits `manuscripts/{METHODOLOGY,DIAGNOSTICS_CHECKLIST,FINDINGS,MANUSCRIPT,AUDIT}.md` via `factor_factory.jellycell.tearsheets.*`.
+- **Tearsheets** (opt-in via `nyc311[tearsheets]`): each case study's `run_analysis.py` emits `manuscripts/{METHODOLOGY,DIAGNOSTICS_CHECKLIST,FINDINGS,MANUSCRIPT,AUDIT}.md` via `factor_factory.jellycell.tearsheets.*`.
 
 ## Contracts
 
 - `ServiceRequestRecord.closed_date` (added v1.0.1): `date | None`, defaults to `None`. Round-trips through CSV ingest / export / dataframe / Socrata as `datetime64[ns]` with pandas `NaT` ↔ Python `None`.
+- `ServiceRequestRecord.created_at` / `closed_at` (added v1.0.4): optional full-precision `datetime`, populated when the source string has a time component. The `date` fields stay authoritative.
 - `PanelDataset.to_factor_factory_panel(*, outcome_col, provenance, spatial_weights) -> factor_factory.tidy.Panel` (added v1.0.0): public additive contract. Any kwarg rename or removal is a major bump.
 - `Pipeline.as_factor_factory_estimate(panel, *, family, method, outcome, **engine_kwargs)` (added v1.0.0): public additive contract. Same rule.
 
 ## Install
 
-- `pip install nyc311` — base SDK + CLI + CSV / Socrata loaders.
-- `pip install "nyc311[all]"` — full turnkey stack (pandas, geopandas, matplotlib, stats, tearsheets).
+- `uv add nyc311` (or `pip install nyc311`) — SDK + CLI + CSV / Socrata loaders. The base install is large: the core `factor-factory` dependency brings pandas, numpy, pyarrow, scipy, matplotlib, seaborn, geopandas, shapely, pydantic and `jellycell[server]`.
+- `uv add "nyc311[all]"` — every extra except `bayes` (adds the stats stack, contextily, jellycell).
 - Individual extras: `[dataframes]`, `[spatial]`, `[plotting]`, `[science]`, `[stats]`, `[bayes]`, `[tearsheets]`.
 
 ## Examples (tracked in repo)
@@ -61,18 +62,21 @@ Sits downstream of [`nyc-geo-toolkit`](https://github.com/random-walks/nyc-geo-t
 - `examples/mediation-cascade-resolution/`: synthetic four-way mediation decomposition via factor-factory.
 - `examples/factor-factory-quickstart/`: 50-line no-jellycell showcase of `PanelDataset → factor_factory.tidy.Panel → engine → pandas`.
 
-## Version ranges (v1.0.2)
+## Version ranges (v1.0.5)
 
-- `nyc-geo-toolkit>=0.3.0,<0.5` (widened in v1.0.2 to allow upstream v0.4.0's shapely-backed `centroids_from_boundaries`)
+- `nyc-geo-toolkit>=0.3.0,<1` (ceiling widened from `<0.5` in v1.0.5)
 - `factor-factory>=1.0.2,<2`
 - `jellycell>=1.3.5,<2` (via `tearsheets` extra)
 - Python `>=3.12`
 
 ## Release history
 
+- v1.0.5: docs and metadata refresh; `nyc-geo-toolkit` ceiling widened to `<1`.
+- v1.0.4 (2026-07-15): `bulk_fetch` CSV cache keeps `closed_date` and full timestamps; new `created_at` / `closed_at` fields.
+- v1.0.3 (2026-04-21): docs-only; adds this file and cross-references `nyc_geo_toolkit.centroids_from_boundaries`.
 - v1.0.2 (2026-04-20): widen `nyc-geo-toolkit` pin to `>=0.3.0,<0.5`.
 - v1.0.1 (2026-04-20): `ServiceRequestRecord.closed_date` through Socrata / CSV / dataframe pipelines.
-- v1.0.0 (2026-04-19): factor-factory integration, Claude Code infra, jellycell tearsheets, four bundled case studies, Python 3.12+ floor.
+- v1.0.0 (2026-04-19): factor-factory integration, Claude Code infra, jellycell tearsheets, two research case studies plus two synthetic factor-factory showcases, Python 3.12+ floor.
 
 ## See also
 

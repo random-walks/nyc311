@@ -3,7 +3,7 @@
 `nyc311` is a Python toolkit for turning NYC 311 service-request data into
 reproducible complaint-intelligence outputs.
 
-Authored by [Blaise Albis-Burdige](https://blaiseab.com/).
+Authored by [Blaise Albis-Burdige](https://blaiseoss.com/).
 
 It is designed for two complementary use cases:
 
@@ -12,7 +12,7 @@ It is designed for two complementary use cases:
 
 These docs track the current stable `1.x` surface.
 
-The current release line provides:
+Features:
 
 - loading filtered NYC 311-style records from local CSV extracts
 - loading filtered records from the live NYC Socrata API
@@ -30,7 +30,7 @@ The current release line provides:
 - **factor-factory integration** — two additive bridges
   (`PanelDataset.to_factor_factory_panel()`,
   `Pipeline.as_factor_factory_estimate()`) route nyc311 panels into
-  [factor-factory](https://github.com/random-walks/factor-factory)'s 17
+  [factor-factory](https://github.com/random-walks/factor-factory)'s 18
   causal-inference engine families. See
   [factor-factory integration](integration.md).
 - optional `tearsheets` extra — emits
@@ -53,37 +53,21 @@ boundary assets and normalization logic live in the shared toolkit package.
 ## Install
 
 ```bash
-pip install nyc311
+uv add nyc311
+# or: pip install nyc311
 ```
 
-For the full turnkey stack:
+The base install is large: `nyc311` depends on `factor-factory`, whose core
+dependencies include pandas, numpy, pyarrow, scipy, matplotlib, seaborn,
+geopandas, shapely, pydantic and `jellycell[server]`. Extras add the rest:
+`[dataframes]`, `[plotting]`, `[spatial]` (adds contextily), `[science]`,
+`[stats]`, `[bayes]` (PyMC), `[tearsheets]`, and `[all]` (every extra except
+`bayes`). See the
+[README install table](https://github.com/random-walks/nyc311#install) for what
+each one adds.
 
 ```bash
-pip install "nyc311[all]"
-```
-
-For pandas-backed conversion helpers:
-
-```bash
-pip install "nyc311[dataframes]"
-```
-
-For geopandas-backed geography and spatial helpers:
-
-```bash
-pip install "nyc311[spatial]"
-```
-
-For plotting helpers:
-
-```bash
-pip install "nyc311[plotting]"
-```
-
-For plotting and exploratory analysis without the geospatial stack:
-
-```bash
-pip install "nyc311[science]"
+uv add "nyc311[stats,spatial]"
 ```
 
 ## Quickstart
@@ -156,9 +140,9 @@ pip install "nyc311[science]"
 - `PanelDataset.to_factor_factory_panel()` — additive adapter to
   `factor_factory.tidy.Panel`
 - `Pipeline.as_factor_factory_estimate()` — dispatches any of factor-factory's
-  17 causal-inference engine families on a converted Panel
-- Eleven of the seventeen `nyc311.stats` modules now cross-reference a
-  factor-factory equivalent as the preferred backend
+  18 causal-inference engine families on a converted Panel
+- Eleven of the seventeen `nyc311.stats` modules have a factor-factory
+  equivalent (see the [crosswalk](integration.md#stats-module-crosswalk))
 
 ## Choose Your Path
 

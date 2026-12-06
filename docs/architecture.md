@@ -77,8 +77,7 @@ themselves. See [factor-factory integration](integration.md) for the crosswalk.
 - Keep the CLI thin by delegating real work to importable functions.
 - Keep optional dependency boundaries explicit for dataframe, spatial, and
   notebook helpers.
-- Provide publication-quality statistical methods with clear academic references
-  for every modeling primitive.
+- Cite the academic reference for every statistical method.
 
 ## Toolkit Relationship
 
@@ -140,12 +139,13 @@ That split keeps the package responsibilities clear:
 - two additive **factor-factory bridges** (v1.0.0):
   `PanelDataset.to_factor_factory_panel()` and
   `Pipeline.as_factor_factory_estimate()` route nyc311 panels into any of
-  factor-factory's 17 causal-inference engine families
+  factor-factory's 18 causal-inference engine families
 - two new factor-factory showcase case studies:
   `examples/sdid-multi-borough-policy/` (synthetic DiD via SDID) and
   `examples/mediation-cascade-resolution/` (four-way mediation decomposition)
-- optional jellycell integration via the `tearsheets` extra — the four case
-  studies emit `manuscripts/*.md` tearsheets for publication-ready reporting
+- optional jellycell integration via the `tearsheets` extra: the two research
+  case studies and the two factor-factory showcases emit `manuscripts/*.md`
+  tearsheets
 
 ## Boundaries
 

@@ -6,6 +6,21 @@
 
 ### Changed
 
+- `nyc-geo-toolkit` ceiling widened from `<0.5` to `<1`, so the next toolkit
+  minor release does not block installs. Tests pass against toolkit `main`.
+- README: the install section now describes the real base footprint (the core
+  `factor-factory` dependency brings pandas, numpy, pyarrow, scipy, matplotlib,
+  geopandas, shapely and `jellycell[server]`) and lists extras in one table;
+  install snippets lead with `uv add`. Embedded per-release notes (v1.0.0 to
+  v1.0.2) are gone from the README; this changelog is the record.
+- `docs/llms.txt` brought up to date with v1.0.3 to v1.0.5 and corrected the
+  "four bundled case studies" line (two research case studies plus two synthetic
+  factor-factory showcases).
+- factor-factory engine-family count corrected from 17 to 18.
+- README hero image and example links are absolute URLs so they render on PyPI.
+- PyPI metadata: dead Discussions URL removed, Portfolio and author links point
+  to blaiseoss.com, Changelog URL points to the docs changelog.
+
 ### Fixed
 
 ### Deprecated
@@ -14,6 +29,8 @@
 
 ### Security
 
+- The security and conduct contact is now `albisburdige@protonmail.com`; the
+  previous address is retired.
 - Refreshed `uv.lock` for the 2026-12 dependency audit: Pillow 13.0.0, certifi
   2026.11.20, anyio 4.16.0, urllib3 2.8.0, tornado 6.6.2, mistune 3.4.0,
   starlette 1.10.0, soupsieve 4.1.4, filelock 4.3.3, and others. Only the
